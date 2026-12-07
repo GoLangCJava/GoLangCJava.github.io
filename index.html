@@ -119,6 +119,11 @@ li .x:hover{background:color-mix(in srgb,var(--ctrl) 14%,transparent);opacity:1}
 .dlg footer .btn{margin-top:0}
 .dlg footer .msg{flex:1;margin:0}
 @media(max-width:560px){.grid2,#attrs{grid-template-columns:1fr}}
+#tip{position:absolute;display:none;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none;max-width:320px;line-height:1.7}
+#tip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#tip b{display:block;margin-bottom:2px}
+.legend span.tg{cursor:pointer;user-select:none;transition:opacity .15s}
+.legend span.tg.off{opacity:.38;text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -162,6 +167,7 @@ li .x:hover{background:color-mix(in srgb,var(--ctrl) 14%,transparent);opacity:1}
     <div class="legend" id="legend"></div>
     <div class="stat"><span id="stat"></span><button id="fit">适应画布</button></div>
     <div class="card" id="card"></div>
+    <div id="tip"></div>
     <div id="empty">该维度暂无关系，请到「关系」标签页新增</div>
   </div>
 </main>
@@ -194,6 +200,7 @@ const DIMS=[
 {id:'d4',no:'04',name:'治理人事主线',c:'var(--d4)',types:['章程制定审批','董事会建设','委派董事监事','领导人员任免考核','党委前置研究'],desc:'章程制定审批、董事会建设、委派董事/监事/总会计师、领导人员任免考核薪酬、党委前置研究；“通过治理行权”而非行政审批'},
 {id:'d5',no:'05',name:'风险合规主线',c:'var(--d5)',types:['资产负债率约束','担保借款境外管控','合规管理体系','穿透式监管'],desc:'资产负债率约束、担保借款与境外资产管控、合规管理体系；对股权投资、担保等资本安全事项实施穿透式监管'},
 {id:'d6',no:'06',name:'监督问责主线',c:'var(--d6)',types:['审计监督','巡察整改','违规责任追究','权责清单动态调整','在线数字化监管'],desc:'审计监督、巡察整改、违规经营投资责任追究（13 方面 98 种情形、损失分级）、权责清单动态调整、在线数字化监管'}];
+const ALLD=[{id:'all',no:'',name:'全部合并',c:'var(--accent)',types:[],desc:'把所有维度的关系合并到一张图：同一对实体之间的多条关系合并为一条线（显示“N 条关系”）；悬停连线查看明细，悬停节点高亮其全部关系，点击左上图例可筛选维度。'},...DIMS];
 const TL={company:'公司',person:'自然人',agency:'监管/职能机构'};
 const dimOf=r=>r.dim||'equity';
 const dimName=r=>(DIMS.find(d=>d.id===dimOf(r))||{name:''}).name;
@@ -385,14 +392,15 @@ $('rd').innerHTML=DIMS.map(d=>`<option value="${d.id}">${d.no?d.no+' ':''}${d.na
 function fillTypes(){const d=DIMS.find(x=>x.id===$('rd').value);$('rty').innerHTML=d.types.map(t=>`<option>${t}</option>`).join('');$('rpw').style.display=d.id==='equity'?'block':'none'}
 $('rd').onchange=fillTypes;$('rd').value=curDim;fillTypes();
 function renderDims(){
-  $('chips').innerHTML=DIMS.map(d=>{const n=data.relations.filter(r=>dimOf(r)===d.id).length;return `<button class="chip${d.id===curDim?' on':''}" data-d="${d.id}" style="--c:${d.c}">${d.no?`<b>${d.no}</b> `:''}${d.name}<em>${n}</em></button>`}).join('');
-  const d=DIMS.find(x=>x.id===curDim);$('desc').textContent=d.desc;$('desc').style.setProperty('--c',d.c);
-  $('legend').innerHTML=d.id==='equity'?Object.entries(COLOR).map(([k,v])=>`<span><i style="background:${v}"></i>${k}</span>`).join(''):d.types.map(t=>`<span><i style="background:${d.c}"></i>${t}</span>`).join('');
+  $('chips').innerHTML=ALLD.map(d=>{const n=d.id==='all'?data.relations.length:data.relations.filter(r=>dimOf(r)===d.id).length;return `<button class="chip${d.id===curDim?' on':''}" data-d="${d.id}" style="--c:${d.c}">${d.no?`<b>${d.no}</b> `:''}${d.name}<em>${n}</em></button>`}).join('');
+  const d=ALLD.find(x=>x.id===curDim);$('desc').textContent=d.desc;$('desc').style.setProperty('--c',d.c);
+  $('legend').innerHTML=d.id==='all'?'<div style="color:var(--muted);font-size:12px">点击图例显示/隐藏维度</div>'+DIMS.map(x=>`<span class="tg${hidden.has(x.id)?' off':''}" data-h="${x.id}"><i style="background:${x.c}"></i>${x.no?x.no+' ':''}${x.name}</span>`).join(''):d.id==='equity'?Object.entries(COLOR).map(([k,v])=>`<span><i style="background:${v}"></i>${k}</span>`).join(''):d.types.map(t=>`<span><i style="background:${d.c}"></i>${t}</span>`).join('');
 }
-$('chips').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;curDim=b.dataset.d;selected=null;$('rd').value=curDim;fillTypes();commit()};
+$('chips').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;curDim=b.dataset.d;selected=null;if(curDim!=='all'){$('rd').value=curDim;fillTypes()}commit()};
+$('legend').onclick=e=>{const t=e.target.closest('[data-h]');if(!t)return;const id=t.dataset.h;hidden.has(id)?hidden.delete(id):hidden.add(id);renderDims();draw()};
 /* ---------- 力导向关系图（圆形节点） ---------- */
 const svg=d3.select('#g'),defs=svg.append('defs'),root=svg.append('g');
-Object.entries({持股:'--hold',控制:'--ctrl',子公司:'--sub',投资:'--inv',d1:'--d1',d2:'--d2',d3:'--d3',d4:'--d4',d5:'--d5',d6:'--d6'}).forEach(([k,v])=>{
+Object.entries({持股:'--hold',控制:'--ctrl',子公司:'--sub',投资:'--inv',d1:'--d1',d2:'--d2',d3:'--d3',d4:'--d4',d5:'--d5',d6:'--d6',multi:'--muted'}).forEach(([k,v])=>{
   defs.append('marker').attr('id','a-'+k).attr('viewBox','0 -5 10 10').attr('refX',9).attr('refY',0).attr('markerWidth',9).attr('markerHeight',9).attr('orient','auto').append('path').attr('d','M0,-4.5L10,0L0,4.5Z').attr('fill',`var(${v})`);
 });
 const zoom=d3.zoom().scaleExtent([.2,3]).on('zoom',e=>root.attr('transform',e.transform));
@@ -403,12 +411,12 @@ const sim=d3.forceSimulation()
   .force('charge',d3.forceManyBody().strength(-1800))
   .force('collide',d3.forceCollide(d=>R(d)+60))
   .force('x',d3.forceX().strength(.04)).force('y',d3.forceY().strength(.04)).stop();
-let nodesSel,linksSel,labSel,curNodes=[];
+let nodesSel,linksSel,labSel,hitSel,curNodes=[];
 function fit(){
   if(!curNodes.length)return;
   const b=$('g').getBoundingClientRect(),pad=90;
   const x0=d3.min(curNodes,n=>n.x)-pad,x1=d3.max(curNodes,n=>n.x)+pad,y0=d3.min(curNodes,n=>n.y)-pad,y1=d3.max(curNodes,n=>n.y)+pad+20;
-  const k=Math.max(.55,Math.min(1.3,b.width/(x1-x0),b.height/(y1-y0)));
+  const k=Math.max(curDim==='all'?.35:.55,Math.min(1.3,b.width/(x1-x0),b.height/(y1-y0)));
   svg.transition().duration(400).call(zoom.transform,d3.zoomIdentity.translate(b.width/2-(x0+x1)/2*k,b.height/2-(y0+y1)/2*k).scale(k));
 }
 $('fit').onclick=fit;
@@ -421,14 +429,22 @@ function geo(l){
 }
 function paint(){
   if(!linksSel)return;
-  linksSel.attr('d',l=>geo(l).d);
+  linksSel.attr('d',l=>geo(l).d);if(hitSel)hitSel.attr('d',l=>geo(l).d);
   labSel.attr('transform',l=>{const g=geo(l);return`translate(${g.lx},${g.ly})`});
   nodesSel.attr('transform',n=>`translate(${n.x},${n.y})`);
 }
 sim.on('tick',paint);
+const hidden=new Set();
+const dset=l=>new Set(l.items.map(dimOf)),single=l=>{const q=dset(l);return q.size===1&&!q.has('equity')};
+const lc=l=>l.items.length===1||single(l)?colorOf(l.items[0]):'var(--muted)';
+const lk=l=>l.items.length===1||single(l)?colorKey(l.items[0]):'multi';
+const ll=l=>l.items.length>1?l.items.length+' 条关系':fmt(l.items[0]);
+const lw=l=>l.items.length>1?2+Math.min(l.items.length,8)*.45:2+(l.items[0].percent||0)/35;
+function showTip(ev,l){const t=$('tip');t.innerHTML='<b>'+esc(nameOf(l.source.id))+' → '+esc(nameOf(l.target.id))+'</b>'+l.items.map(r=>`<div><i style="background:${colorOf(r)}"></i>${esc(dimName(r))} · ${esc(fmt(r))}</div>`).join('');const b=$('g').getBoundingClientRect();t.style.display='block';t.style.left=Math.max(4,Math.min(ev.clientX-b.left+14,b.width-t.offsetWidth-8))+'px';t.style.top=Math.max(4,Math.min(ev.clientY-b.top+14,b.height-t.offsetHeight-8))+'px'}
+function hideTip(){$('tip').style.display='none'}
 function draw(){
-  const rel=data.relations.filter(r=>dimOf(r)===curDim),used=new Set();rel.forEach(r=>{used.add(r.source);used.add(r.target)});
-  const ents=data.entities.filter(e=>used.has(e.id)||(curDim==='equity'&&e.type!=='agency')),ids=new Set(ents.map(e=>e.id));
+  const A=curDim==='all',rel=data.relations.filter(r=>A?!hidden.has(dimOf(r)):dimOf(r)===curDim),used=new Set();rel.forEach(r=>{used.add(r.source);used.add(r.target)});
+  const ents=data.entities.filter(e=>used.has(e.id)||(curDim==='equity'&&e.type!=='agency')||A),ids=new Set(ents.map(e=>e.id));
   [...nodeMap.keys()].forEach(k=>{if(!ids.has(k))nodeMap.delete(k)});
   ents.forEach(e=>{
     let n=nodeMap.get(e.id);
@@ -440,16 +456,23 @@ function draw(){
     n.name=e.name;n.type=e.type;
   });
   curNodes=[...nodeMap.values()];$('empty').style.display=curNodes.length?'none':'block';
-  const links=rel.filter(r=>ids.has(r.source)&&ids.has(r.target)).map(r=>({...r}));
+  const valid=rel.filter(r=>ids.has(r.source)&&ids.has(r.target));let links;
+  if(A){const gm=new Map();valid.forEach(r=>{const k=r.source+'>'+r.target;(gm.get(k)||gm.set(k,{source:r.source,target:r.target,items:[]}).get(k)).items.push(r)});links=[...gm.values()]}
+  else links=valid.map(r=>({source:r.source,target:r.target,items:[r]}));
   const pc=new Map();links.forEach(l=>{const k=[l.source,l.target].sort().join('|'),i=pc.get(k)||0;pc.set(k,i+1);l.idx=i});
+  sim.force('link').distance(A?300:250);sim.force('charge').strength(A?-2800:-1800);sim.force('collide').radius(d=>R(d)+(A?75:60));
   sim.nodes(curNodes);sim.force('link').links(links);
-  sim.alpha(1);for(let i=0;i<300;i++)sim.tick();sim.stop();
+  sim.alpha(1);for(let i=0;i<(A?450:300);i++)sim.tick();sim.stop();
   root.selectAll('*').remove();root.attr('opacity',0).transition().duration(450).attr('opacity',1);
-  linksSel=root.append('g').selectAll('path').data(links).join('path').attr('fill','none')
-    .attr('stroke',l=>colorOf(l)).attr('stroke-width',l=>2+(l.percent||0)/35).attr('marker-end',l=>`url(#a-${colorKey(l)})`).attr('opacity',.9);
-  labSel=root.append('g').selectAll('g').data(links).join('g');
-  labSel.append('rect').attr('rx',11).attr('fill','var(--panel)').attr('stroke',l=>colorOf(l)).attr('stroke-width',1.5);
-  labSel.append('text').attr('text-anchor','middle').attr('dy',5).attr('font-size',14).attr('font-weight',600).attr('fill',l=>colorOf(l)).text(fmt);
+  const base=A?.55:.9;
+  hitSel=root.append('g').selectAll('path').data(links).join('path').attr('fill','none').attr('stroke','transparent').attr('stroke-width',16).style('cursor','help')
+    .on('mouseover',(ev,l)=>{linksSel.attr('opacity',x=>x===l?1:.1);labSel.attr('opacity',x=>x===l?1:(A?0:.1));nodesSel.attr('opacity',n=>n.id===l.source.id||n.id===l.target.id?1:.3)})
+    .on('mousemove',showTip).on('mouseout',()=>{hideTip();linksSel.attr('opacity',base);labSel.attr('opacity',A?0:1);nodesSel.attr('opacity',1)});
+  linksSel=root.append('g').selectAll('path').data(links).join('path').attr('fill','none').attr('pointer-events','none')
+    .attr('stroke',lc).attr('stroke-width',lw).attr('marker-end',l=>`url(#a-${lk(l)})`).attr('opacity',base);
+  labSel=root.append('g').selectAll('g').data(links).join('g').attr('pointer-events','none').attr('opacity',A?0:1);
+  labSel.append('rect').attr('rx',11).attr('fill','var(--panel)').attr('stroke',lc).attr('stroke-width',1.5);
+  labSel.append('text').attr('text-anchor','middle').attr('dy',5).attr('font-size',14).attr('font-weight',600).attr('fill',lc).text(ll);
   labSel.each(function(){const b=this.querySelector('text').getBBox();d3.select(this.querySelector('rect')).attr('x',b.x-9).attr('y',b.y-3).attr('width',b.width+18).attr('height',b.height+6)});
   nodesSel=root.append('g').selectAll('g').data(curNodes).join('g').style('cursor','pointer')
     .call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.25).restart();d.fx=d.x;d.fy=d.y})
@@ -462,7 +485,7 @@ function draw(){
   nodesSel.on('mouseover',(ev,d)=>{
     const on=l=>l.source.id===d.id||l.target.id===d.id,nb=new Set([d.id]);links.filter(on).forEach(l=>{nb.add(l.source.id);nb.add(l.target.id)});
     nodesSel.attr('opacity',n=>nb.has(n.id)?1:.18);linksSel.attr('opacity',l=>on(l)?1:.06);labSel.attr('opacity',l=>on(l)?1:.06);
-  }).on('mouseout',()=>{nodesSel.attr('opacity',1);linksSel.attr('opacity',.9);labSel.attr('opacity',1)})
+  }).on('mouseout',()=>{nodesSel.attr('opacity',1);linksSel.attr('opacity',base);labSel.attr('opacity',A?0:1)})
    .on('click',(ev,d)=>{selected=d.id;renderCard();ring.attr('stroke',n=>n.id===selected?'var(--text)':'var(--panel)')});
   paint();fit();
 }
