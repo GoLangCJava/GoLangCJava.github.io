@@ -52,7 +52,6 @@ svg{width:100%;height:100%;display:block;cursor:grab}
 .card dl{margin:0;display:grid;grid-template-columns:88px 1fr;gap:4px 8px;font-size:13px}
 .card dt{color:var(--muted)}.card dd{margin:0;overflow-wrap:anywhere}
 .msg{color:var(--ctrl);font-size:12px;min-height:16px;margin-top:6px}
-@media(max-width:760px){.app{flex-direction:column-reverse}aside{width:100%;height:50%;border-right:0;border-top:1px solid var(--line)}main{height:50%;flex:none}}
 
 /* ===== UI polish ===== */
 *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
@@ -124,40 +123,90 @@ li .x:hover{background:color-mix(in srgb,var(--ctrl) 14%,transparent);opacity:1}
 #tip b{display:block;margin-bottom:2px}
 .legend span.tg{cursor:pointer;user-select:none;transition:opacity .15s}
 .legend span.tg.off{opacity:.38;text-decoration:line-through}
+
+/* ===== 顶部面板布局 ===== */
+.app{flex-direction:column}
+aside{width:100%;max-width:none;border-right:0;border-bottom:1px solid var(--line);flex:none;box-shadow:0 4px 18px rgba(20,30,60,.08)}
+main{min-height:0}
+.topbar{display:flex;align-items:center;gap:16px;padding:0 18px}
+.topbar .brand{padding:10px 0;flex:none}
+.topbar .tabs{margin:0 0 0 auto;width:400px;max-width:46%;flex:none}
+.collapse{flex:none;border:1px solid var(--line);background:none;color:var(--text);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px;transition:all .15s}
+.collapse:hover{background:var(--bg)}
+.panes{height:268px;overflow:hidden;transition:height .28s ease;border-top:1px solid var(--line)}
+aside.collapsed .panes{height:0;border-top-color:transparent}
+.pane{height:100%;box-sizing:border-box;padding:12px 20px 12px;overflow:hidden}
+.split{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:28px;height:100%}
+.lcol,.rcol{min-width:0;overflow:auto}
+.rcol{display:flex;flex-direction:column}
+.rcol ul{margin:6px 0 0}
+.rcol>input,.rcol>select{flex:none}
+.hint{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.7}
+.split2{display:grid;grid-template-columns:1fr 240px;gap:20px;height:100%}
+#js{height:100%;min-height:0;resize:none}
+.side{display:flex;flex-direction:column;gap:8px;overflow:auto}
+.side label{margin:4px 0 0}
+li{padding:5px 8px}
+li .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li.none{justify-content:center;color:var(--muted)}
+.pager{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:8px;font-size:13px;color:var(--muted)}
+.pager button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:7px;padding:3px 10px;cursor:pointer;font:inherit;font-size:12px;transition:all .15s}
+.pager button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager em{font-style:normal;margin-left:auto}
+@media(max-width:860px){
+  .topbar{flex-wrap:wrap;gap:6px 10px}.topbar .tabs{width:100%;max-width:none;order:3;margin:0 0 8px}.collapse{margin-left:auto}
+  .panes{height:min(46vh,330px)}.pane{overflow:auto}
+  .split,.split2{grid-template-columns:1fr;height:auto}.lcol,.rcol{overflow:visible}
+  #js{height:160px}
+}
 </style>
 </head>
 <body>
 <div class="app">
-<aside>
-  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="2.5" fill="#fff"/><circle cx="18" cy="8" r="2.5" fill="#fff"/><circle cx="12" cy="18" r="2.5" fill="#fff"/><path d="M8 7l8 1M7.5 8l3.5 8.5M16.5 10l-3.5 6.5"/></svg></span><div><h1>Ontology</h1><div class="sub">示例数据均为虚构 · 修改后图谱即时重新生成</div></div></div>
-  <div class="tabs"><span class="ind"></span><button class="on" data-t="p1">实体<em id="cE"></em></button><button data-t="p2">关系<em id="cR"></em></button><button data-t="p3">JSON</button><button data-t="p4">Excel</button></div>
-  <div class="pane on" id="p1">
-    <button class="btn" id="openE" style="margin-top:0;width:100%">＋ 新增实体</button>
-    <ul id="elist"></ul>
+<aside id="top" class="collapsed">
+  <div class="topbar">
+    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="2.5" fill="#fff"/><circle cx="18" cy="8" r="2.5" fill="#fff"/><circle cx="12" cy="18" r="2.5" fill="#fff"/><path d="M8 7l8 1M7.5 8l3.5 8.5M16.5 10l-3.5 6.5"/></svg></span><div><h1>Ontology</h1><div class="sub">示例数据均为虚构 · 修改后图谱即时重新生成</div></div></div>
+    <div class="tabs"><span class="ind"></span><button class="on" data-t="p1">实体<em id="cE"></em></button><button data-t="p2">关系<em id="cR"></em></button><button data-t="p3">JSON</button><button data-t="p4">Excel</button></div>
+    <button class="collapse" id="toggle">展开 ▼</button>
   </div>
-  <div class="pane" id="p2">
-    <label>源实体（股东 / 控制方）</label><select id="rs"></select>
-    <label>目标实体（被投资 / 被控制）</label><select id="rt"></select>
-    <label>所属维度</label><select id="rd"></select>
-    <div class="row"><div><label>关系类型</label><select id="rty"></select></div><div id="rpw"><label>比例 %（可空）</label><input id="rp" type="number" min="0" max="100" step="0.1"></div></div>
-    <button class="btn" id="addR">新增关系</button><div class="msg" id="m2"></div>
-    <ul id="rlist"></ul>
-  </div>
-  <div class="pane" id="p3">
-    <textarea id="js" spellcheck="false"></textarea>
-    <div class="row" style="gap:6px"><button class="btn" id="apply">应用 JSON</button><button class="btn ghost" id="copy">复制</button><button class="btn ghost" id="reset">恢复初始</button></div>
-    <label>导入 .json 文件</label><input type="file" id="file" accept=".json,application/json">
-    <div class="msg" id="m3"></div>
-  </div>
-  <div class="pane" id="p4">
-    <label>导出</label>
-    <button class="btn" id="xExport" style="margin-top:0">导出 Excel（.xlsx）</button>
-    <div class="sub" style="padding:6px 0 0">包含「实体」「关系」「填写说明」三个工作表，可直接作为导入模板。</div>
-    <label style="margin-top:18px">导入方式</label>
-    <select id="xMode"><option value="replace">覆盖：用 Excel 数据替换当前全部数据</option><option value="merge">合并：按名称更新实体，追加新关系</option></select>
-    <label>选择 Excel 文件（.xlsx / .xls）</label><input type="file" id="xFile" accept=".xlsx,.xls">
-    <div class="msg" id="m4"></div>
-    <div class="sub" style="padding:8px 0 0;line-height:1.7">导入规则：<br>· 「实体」表列：ID、名称、实体类别、以及 10 个公司属性列；<br>· 「关系」表列：所属维度、源实体、目标实体、关系类型、持股比例(%)（也可用源实体ID / 目标实体ID 关联）；<br>· 关系类型须属于对应维度，具体可选值见「填写说明」表。</div>
+  <div class="panes">
+    <div class="pane on" id="p1"><div class="split">
+      <div class="lcol"><button class="btn" id="openE" style="width:100%;margin-top:0">＋ 新增实体</button>
+        <div class="hint">列表每页 5 条，可搜索名称。<br>点击图中节点可查看详情，也可从详情卡片进入编辑。</div></div>
+      <div class="rcol"><input id="qE" placeholder="搜索实体名称…"><ul id="elist"></ul><div class="pager" id="pgE"></div></div>
+    </div></div>
+    <div class="pane" id="p2"><div class="split">
+      <div class="lcol"><div class="grid2">
+        <div><label>所属维度</label><select id="rd"></select></div>
+        <div><label>关系类型</label><select id="rty"></select></div>
+        <div><label>源实体（股东/控制方）</label><select id="rs"></select></div>
+        <div><label>目标实体（被投资/被控制）</label><select id="rt"></select></div>
+        <div id="rpw"><label>比例 %（可空）</label><input id="rp" type="number" min="0" max="100" step="0.1"></div>
+        <div style="align-self:end"><button class="btn" id="addR" style="width:100%;margin-top:0">新增关系</button></div>
+      </div><div class="msg" id="m2"></div></div>
+      <div class="rcol"><input id="qR" placeholder="搜索当前维度的关系…"><ul id="rlist"></ul><div class="pager" id="pgR"></div></div>
+    </div></div>
+    <div class="pane" id="p3"><div class="split2">
+      <textarea id="js" spellcheck="false"></textarea>
+      <div class="side">
+        <button class="btn" id="apply" style="margin-top:0">应用 JSON</button>
+        <button class="btn ghost" id="copy" style="margin-top:0">复制</button>
+        <button class="btn ghost" id="reset" style="margin-top:0">恢复初始</button>
+        <label>导入 .json 文件</label><input type="file" id="file" accept=".json,application/json">
+        <div class="msg" id="m3"></div>
+      </div>
+    </div></div>
+    <div class="pane" id="p4"><div class="split">
+      <div class="lcol"><label style="margin-top:0">导出</label>
+        <button class="btn" id="xExport" style="width:100%;margin-top:0">导出 Excel（.xlsx）</button>
+        <div class="hint">含「实体」「关系」「填写说明」三个工作表，可直接作为导入模板。</div></div>
+      <div class="rcol"><label style="margin-top:0">导入方式</label>
+        <select id="xMode"><option value="replace">覆盖：用 Excel 数据替换当前全部数据</option><option value="merge">合并：按名称更新实体，追加新关系</option></select>
+        <label>选择 Excel 文件（.xlsx / .xls）</label><input type="file" id="xFile" accept=".xlsx,.xls">
+        <div class="msg" id="m4"></div>
+        <div class="hint">「实体」表：ID、名称、实体类别及 10 个公司属性；「关系」表：所属维度、源实体、目标实体、关系类型、持股比例(%)；关系类型须属于对应维度，见「填写说明」表。</div></div>
+    </div></div>
   </div>
 </aside>
 <main>
@@ -165,7 +214,7 @@ li .x:hover{background:color-mix(in srgb,var(--ctrl) 14%,transparent);opacity:1}
   <div class="stage">
     <svg id="g"></svg>
     <div class="legend" id="legend"></div>
-    <div class="stat"><span id="stat"></span><button id="fit">适应画布</button></div>
+    <div class="stat"><span><span id="stat"></span><span id="xc"></span></span><button id="relayout">重新布局</button><button id="fit">适应画布</button></div>
     <div class="card" id="card"></div>
     <div id="tip"></div>
     <div id="empty">该维度暂无关系，请到「关系」标签页新增</div>
@@ -242,16 +291,24 @@ const fmt=r=>r.type+(r.percent!=null&&r.percent!==''?' '+r.percent+'%':'');
 
 $('attrs').innerHTML=FIELDS.map(([k,l,t])=>`<div class="${t==='area'||k==='address'?'full':''}"><label>${l}</label>`+(t==='area'?`<textarea id="f_${k}"></textarea>`:t==='select'?`<select id="f_${k}">${STATUS.map(s=>`<option>${s}</option>`).join('')}</select>`:`<input id="f_${k}" type="${t}">`)+'</div>').join('');
 $('et').onchange=()=>{$('attrs').style.display=$('et').value==='company'?'grid':'none'};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if($('top').classList.contains('collapsed'))$('toggle').click();showTab(b.dataset.t)});
+$('toggle').onclick=()=>{const c=$('top').classList.toggle('collapsed');$('toggle').textContent=c?'展开 ▼':'收起 ▲';setTimeout(()=>{fit();moveInd()},320)};
 function showTab(t){document.querySelectorAll('.tabs button,.pane').forEach(x=>x.classList.remove('on'));document.querySelector(`[data-t=${t}]`).classList.add('on');$(t).classList.add('on');moveInd()}
 function moveInd(){const on=document.querySelector('.tabs button.on'),i=document.querySelector('.tabs .ind');if(!on||!i)return;i.style.width=on.offsetWidth+'px';i.style.transform=`translateX(${on.offsetLeft}px)`}
 
 function commit(){save();renderLists();renderCard();renderDims();draw();$('js').value=JSON.stringify(data,null,2)}
+const PS=5;let pageE=1,pageR=1,qE='',qR='';
+const pageOf=(arr,page)=>{const pages=Math.max(1,Math.ceil(arr.length/PS));page=Math.min(Math.max(1,page),pages);return{page,pages,rows:arr.slice((page-1)*PS,page*PS)}};
+const pagerHtml=(pg,total)=>`<button data-p="-1"${pg.page<=1?' disabled':''}>‹ 上一页</button><span>${pg.page} / ${pg.pages}</span><button data-p="1"${pg.page>=pg.pages?' disabled':''}>下一页 ›</button><em>共 ${total} 条</em>`;
 function renderLists(){
-  $('elist').innerHTML=data.entities.map(e=>`<li><span class="dot" style="background:var(--${e.type})"></span><span class="t">${esc(e.name)} <small>${TL[e.type]}</small></span><button class="ed" data-ed="${e.id}">编辑</button><button class="x" data-e="${e.id}">删除</button></li>`).join('');
+  const fe=data.entities.filter(e=>!qE||e.name.includes(qE)),pe=pageOf(fe,pageE);pageE=pe.page;
+  $('elist').innerHTML=pe.rows.map(e=>`<li><span class="dot" style="background:var(--${e.type})"></span><span class="t">${esc(e.name)} <small>${TL[e.type]}</small></span><button class="ed" data-ed="${e.id}">编辑</button><button class="x" data-e="${e.id}">删除</button></li>`).join('')||'<li class="none">暂无数据</li>';
+  $('pgE').innerHTML=pagerHtml(pe,fe.length);
   const opts=data.entities.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('');
   const s=$('rs').value,t=$('rt').value;$('rs').innerHTML=opts;$('rt').innerHTML=opts;if(s)$('rs').value=s;if(t)$('rt').value=t;
-  $('rlist').innerHTML=data.relations.map(r=>`<li><span class="dot" style="background:${colorOf(r)}"></span><span class="t">${esc(nameOf(r.source))} → ${esc(nameOf(r.target))}<br><small>${dimName(r)} · ${fmt(r)}</small></span><button class="x" data-r="${r.id}">删除</button></li>`).join('');
+  const fr=data.relations.filter(r=>(curDim==='all'||dimOf(r)===curDim)&&(!qR||(nameOf(r.source)+nameOf(r.target)+r.type).includes(qR))),pr=pageOf(fr,pageR);pageR=pr.page;
+  $('rlist').innerHTML=pr.rows.map(r=>{const t=`${nameOf(r.source)} → ${nameOf(r.target)}　${curDim==='all'?dimName(r)+' · ':''}${fmt(r)}`;return `<li title="${esc(t)}"><span class="dot" style="background:${colorOf(r)}"></span><span class="t">${esc(nameOf(r.source))} → ${esc(nameOf(r.target))} <small>${curDim==='all'?esc(dimName(r))+' · ':''}${esc(fmt(r))}</small></span><button class="x" data-r="${r.id}">删除</button></li>`}).join('')||'<li class="none">当前维度暂无关系</li>';
+  $('pgR').innerHTML=pagerHtml(pr,fr.length);
   $('cE').textContent=data.entities.length;$('cR').textContent=data.relations.length;
   $('stat').textContent=`实体 ${data.entities.length} · 关系 ${data.relations.length}`;
 }
@@ -310,6 +367,10 @@ function renderCard(){
   $('cEdit').onclick=()=>startEdit(e.id);$('cClose').onclick=()=>{selected=null;renderCard()};
 }
 
+$('pgE').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;pageE+=+b.dataset.p;renderLists()};
+$('pgR').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;pageR+=+b.dataset.p;renderLists()};
+$('qE').oninput=e=>{qE=e.target.value.trim();pageE=1;renderLists()};
+$('qR').oninput=e=>{qR=e.target.value.trim();pageR=1;renderLists()};
 /* ---------- 实体弹窗 ---------- */
 function openModal(){$('modal').classList.add('show');setTimeout(()=>$('en').focus(),60)}
 function closeModal(){$('modal').classList.remove('show')}
@@ -396,7 +457,7 @@ function renderDims(){
   const d=ALLD.find(x=>x.id===curDim);$('desc').textContent=d.desc;$('desc').style.setProperty('--c',d.c);
   $('legend').innerHTML=d.id==='all'?'<div style="color:var(--muted);font-size:12px">点击图例显示/隐藏维度</div>'+DIMS.map(x=>`<span class="tg${hidden.has(x.id)?' off':''}" data-h="${x.id}"><i style="background:${x.c}"></i>${x.no?x.no+' ':''}${x.name}</span>`).join(''):d.id==='equity'?Object.entries(COLOR).map(([k,v])=>`<span><i style="background:${v}"></i>${k}</span>`).join(''):d.types.map(t=>`<span><i style="background:${d.c}"></i>${t}</span>`).join('');
 }
-$('chips').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;curDim=b.dataset.d;selected=null;if(curDim!=='all'){$('rd').value=curDim;fillTypes()}commit()};
+$('chips').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;curDim=b.dataset.d;selected=null;pageR=1;if(!$('top').classList.contains('collapsed'))$('toggle').click();if(curDim!=='all'){$('rd').value=curDim;fillTypes()}commit()};
 $('legend').onclick=e=>{const t=e.target.closest('[data-h]');if(!t)return;const id=t.dataset.h;hidden.has(id)?hidden.delete(id):hidden.add(id);renderDims();draw()};
 /* ---------- 力导向关系图（圆形节点） ---------- */
 const svg=d3.select('#g'),defs=svg.append('defs'),root=svg.append('g');
@@ -420,6 +481,8 @@ function fit(){
   svg.transition().duration(400).call(zoom.transform,d3.zoomIdentity.translate(b.width/2-(x0+x1)/2*k,b.height/2-(y0+y1)/2*k).scale(k));
 }
 $('fit').onclick=fit;
+let rzT;new ResizeObserver(()=>{clearTimeout(rzT);rzT=setTimeout(fit,150)}).observe($('g'));
+$('relayout').onclick=()=>{curNodes.forEach(v=>{v.x+=(Math.random()-.5)*500;v.y+=(Math.random()-.5)*500});draw()};
 const unit=(x,y)=>{const l=Math.hypot(x,y)||1;return{x:x/l,y:y/l}};
 function geo(l){
   const s=l.source,t=l.target,dx=t.x-s.x,dy=t.y-s.y,len=Math.hypot(dx,dy)||1,k=(.1+l.idx*.2)*len;
@@ -435,6 +498,67 @@ function paint(){
 }
 sim.on('tick',paint);
 const hidden=new Set();
+/* ---------- 减少连线交叉：力导向后用模拟退火调整节点位置 ---------- */
+const ccw=(a,b,c)=>(c.y-a.y)*(b.x-a.x)-(b.y-a.y)*(c.x-a.x);
+function segX(p1,p2,p3,p4){if(p1===p3||p1===p4||p2===p3||p2===p4)return false;return ccw(p3,p4,p1)*ccw(p3,p4,p2)<0&&ccw(p1,p2,p3)*ccw(p1,p2,p4)<0}
+function dseg(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1;let t=((p.x-a.x)*dx+(p.y-a.y)*dy)/L;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
+/* 多个互不相连的子图（含孤立节点）：最大的留在中间，其余排成一行放在下方，避免飘远导致不居中 */
+function packComponents(nodes,links){
+  const par=new Map(nodes.map(v=>[v.id,v.id]));
+  const find=x=>{while(par.get(x)!==x){par.set(x,par.get(par.get(x)));x=par.get(x)}return x};
+  links.forEach(l=>par.set(find(l.source.id),find(l.target.id)));
+  const g=new Map();nodes.forEach(v=>{const r=find(v.id);(g.get(r)||g.set(r,[]).get(r)).push(v)});
+  const comps=[...g.values()].sort((a,b)=>b.length-a.length);
+  if(comps.length<2)return;
+  const bb=c=>({x0:d3.min(c,v=>v.x),x1:d3.max(c,v=>v.x),y0:d3.min(c,v=>v.y),y1:d3.max(c,v=>v.y)});
+  const m=bb(comps[0]),mcx=(m.x0+m.x1)/2,rest=comps.slice(1),bbs=rest.map(bb),gap=220;
+  const total=bbs.reduce((s,b)=>s+(b.x1-b.x0),0)+gap*(rest.length-1);
+  let cur=mcx-total/2;const top=m.y1+200;
+  rest.forEach((c,i)=>{const b=bbs[i],dx=cur-b.x0,dy=top-b.y0;c.forEach(v=>{v.x+=dx;v.y+=dy});cur+=b.x1-b.x0+gap});
+}
+function countX(links){
+  const seen=new Set(),E=[];
+  links.forEach(l=>{const a=l.source,b=l.target,k=a.id<b.id?a.id+'|'+b.id:b.id+'|'+a.id;if(!seen.has(k)){seen.add(k);E.push([a,b])}});
+  let t=0;for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++)if(segX(E[i][0],E[i][1],E[j][0],E[j][1]))t++;
+  return t;
+}
+function reduceCrossings(nodes,links,A){
+  const n=nodes.length,seen=new Set(),E=[];
+  links.forEach(l=>{const a=l.source,b=l.target,k=a.id<b.id?a.id+'|'+b.id:b.id+'|'+a.id;if(!seen.has(k)){seen.add(k);E.push([a,b])}});
+  if(n<4||E.length<2)return 0;
+  const inc=new Map(nodes.map(v=>[v,[]]));E.forEach((e,i)=>{inc.get(e[0]).push(i);inc.get(e[1]).push(i)});
+  const minD=A?210:180;
+  const near=(e,k)=>e[0]!==k&&e[1]!==k&&dseg(k,e[0],e[1])<R(k)+16;
+  const ok=v=>nodes.every(k=>k===v||Math.hypot(k.x-v.x,k.y-v.y)>=minD);
+  function cost(moved){
+    const S=new Set();moved.forEach(v=>inc.get(v).forEach(i=>S.add(i)));
+    let c=0,l=0;
+    S.forEach(i=>{const e=E[i];l+=Math.hypot(e[0].x-e[1].x,e[0].y-e[1].y);
+      E.forEach((f,j)=>{if(j===i||(S.has(j)&&j<i))return;if(segX(e[0],e[1],f[0],f[1]))c++});
+      nodes.forEach(k=>{if(near(e,k))c++})});
+    moved.forEach(v=>E.forEach((f,j)=>{if(!S.has(j)&&near(f,v))c++}));
+    return[c,l];
+  }
+  const swap=(a,b)=>{const x=a.x,y=a.y;a.x=b.x;a.y=b.y;b.x=x;b.y=y};
+  const iters=Math.min(24000,2000+n*900);
+  for(let it=0;it<iters;it++){
+    const T=30*Math.pow(.5/30,it/iters),v=nodes[Math.random()*n|0];
+    let moved,before,undo;
+    if(Math.random()<.5){
+      const w=nodes[Math.random()*n|0];if(w===v)continue;
+      moved=[v,w];before=cost(moved);swap(v,w);undo=()=>swap(v,w);
+    }else{
+      const ox=v.x,oy=v.y,r=(Math.random()<.7?40:160)*Math.random()+10,th=Math.random()*6.283;
+      moved=[v];before=cost(moved);v.x+=Math.cos(th)*r;v.y+=Math.sin(th)*r;
+      if(!ok(v)){v.x=ox;v.y=oy;continue}
+      undo=()=>{v.x=ox;v.y=oy};
+    }
+    const after=cost(moved),delta=(after[0]-before[0])*100+(after[1]-before[1])*.1;
+    if(!(delta<0||Math.random()<Math.exp(-delta/T)))undo();
+  }
+  let total=0;for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++)if(segX(E[i][0],E[i][1],E[j][0],E[j][1]))total++;
+  return total;
+}
 const dset=l=>new Set(l.items.map(dimOf)),single=l=>{const q=dset(l);return q.size===1&&!q.has('equity')};
 const lc=l=>l.items.length===1||single(l)?colorOf(l.items[0]):'var(--muted)';
 const lk=l=>l.items.length===1||single(l)?colorKey(l.items[0]):'multi';
@@ -462,7 +586,8 @@ function draw(){
   const pc=new Map();links.forEach(l=>{const k=[l.source,l.target].sort().join('|'),i=pc.get(k)||0;pc.set(k,i+1);l.idx=i});
   sim.force('link').distance(A?300:250);sim.force('charge').strength(A?-2800:-1800);sim.force('collide').radius(d=>R(d)+(A?75:60));
   sim.nodes(curNodes);sim.force('link').links(links);
-  sim.alpha(1);for(let i=0;i<(A?450:300);i++)sim.tick();sim.stop();
+  sim.alpha(1);for(let i=0;i<(A?450:300);i++)sim.tick();sim.stop();const con=new Set();links.forEach(l=>{con.add(l.source.id);con.add(l.target.id)});
+  reduceCrossings(curNodes.filter(v=>con.has(v.id)),links,A);packComponents(curNodes,links);$('xc').textContent=' · 交叉 '+countX(links);
   root.selectAll('*').remove();root.attr('opacity',0).transition().duration(450).attr('opacity',1);
   const base=A?.55:.9;
   hitSel=root.append('g').selectAll('path').data(links).join('path').attr('fill','none').attr('stroke','transparent').attr('stroke-width',16).style('cursor','help')
